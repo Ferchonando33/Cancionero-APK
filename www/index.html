@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cancionero v3</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#FFF6EE;--sf:#FFFFFF;--ink:#2B1A14;--mut:#8A6A5C;--ln:#F1DCCB;--ch:#B86E00;--ac:#BC340F;--ac-ink:#FFFFFF;--dg:#B3261E;--gl:transparent;--hz:#FFEBDD;
+--w:680px;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);-webkit-text-size-adjust:100%;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17100D;--sf:#241915;--ink:#FFEFE3;--mut:#B79684;--ln:#3A2A22;--ch:#FFC83D;--ac:#FF7A59;--ac-ink:#17100D;--dg:#FF8A80;--hz:#2A1D17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17100D;--sf:#241915;--ink:#FFEFE3;--mut:#B79684;--ln:#3A2A22;--ch:#FFC83D;--ac:#FF7A59;--ac-ink:#17100D;--dg:#FF8A80;--hz:#2A1D17;color-scheme:dark}
+html{background:var(--bg);scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 16px/1.55 "Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;max-width:var(--w);margin-inline:auto;min-height:100vh;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2{font-weight:500;letter-spacing:-.01em;margin:0}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;gap:8px;align-items:center;padding:14px 20px}
+header h1{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.hl{flex-wrap:wrap;gap:6px 8px;padding-top:28px}
+header h1.big{font-size:clamp(28px,7vw,36px);font-weight:500;line-height:1.1;white-space:normal;flex:1 1 100%;letter-spacing:-.02em}
+.ics{display:flex;gap:2px}
+.ic{padding:3px 8px;min-height:34px;font-size:15px;color:var(--mut);border-radius:8px;border-color:transparent}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:8px 14px;min-height:40px;transition:border-color .15s,background .15s,color .15s;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--ac)}
+button:disabled{opacity:.35;cursor:default}
+button.p{background:var(--ac);color:var(--ac-ink);border-color:var(--ac);font-weight:500}
+button.d{color:var(--dg)}
+button.on{background:var(--ac);color:var(--ac-ink);border-color:var(--ac)}
+input,textarea{font:inherit;font-size:15px;width:100%;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:11px 14px}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{padding:4px 20px 96px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar>*{min-width:0}
+.letters{display:flex;gap:2px;overflow-x:auto;padding:2px 0 10px}
+.letters button{padding:2px 10px;min-height:30px;flex:none;font-size:13px;font-weight:600;color:var(--ac);border-color:var(--ln)}
+.lh{display:block;font:600 15px/1.2 "Poppins",system-ui,sans-serif;letter-spacing:.02em;color:var(--ac);background:var(--hz);border-left:4px solid var(--ac);border-radius:4px 12px 12px 4px;padding:10px 14px;margin:28px 0 6px}
+.it{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--ln);cursor:pointer;align-items:baseline;transition:opacity .15s}
+.it:hover{opacity:.6}
+.it small{color:var(--mut);min-width:22px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.it span{flex:1;overflow-wrap:anywhere}
+.ra{display:flex;gap:0;align-self:center;flex:none}
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;color:var(--mut);background:var(--bg);border:0;border-radius:8px}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover:not(:disabled){color:var(--ac);background:var(--hz)}
+button.ib.d{color:var(--mut)}
+button.ib.d:hover:not(:disabled){color:var(--dg)}
+.ib::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);right:0;white-space:nowrap;font-size:12px;line-height:1;padding:6px 8px;border-radius:6px;background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+.ib:hover::after,.ib:focus-visible::after{opacity:1}
+.it.sl{background:var(--hz);border-radius:12px}
+.it .au{display:block;font-style:normal;font-size:13px;color:var(--mut);margin-top:1px}
+.it .ck{flex:none;font-size:18px;color:var(--ac)}
+.vid{position:relative;aspect-ratio:16/9;margin-top:16px;border-radius:16px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fb{position:fixed;left:0;right:0;bottom:0;max-width:var(--w);margin:auto;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln);z-index:8}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:12px 0 0 12px;margin-left:0}.seg button:last-child{border-radius:0 12px 12px 0}.seg button.on{position:relative;z-index:1}
+pre{font:400 14.5px/1.7 "JetBrains Mono",ui-monospace,Menlo,monospace;margin:0;overflow-x:auto;padding:16px 18px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;min-height:160px}
+.c{color:var(--ch);font-weight:600}
+.cx{cursor:pointer;text-decoration:none;border-bottom:1px solid transparent}
+.cx:hover{border-bottom-color:var(--ch)}
+.cds{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:6px 0}
+.cd{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:150px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.mut{color:var(--mut);font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:min(var(--w),100%);max-height:88vh;max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.sheet h2{font-size:20px}
+.sec{font:500 11px/1 "Poppins",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:8px 0 -2px}
+.bk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font-weight:400}
+.bk.on{background:var(--hz);border-color:var(--ac);color:var(--ac);font-weight:500}
+.bk small{font-weight:400;color:var(--mut)}
+.bk.nw{border-style:dashed;color:var(--mut);justify-content:center}
+.ac{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding-inline:2px}
+.lk{display:block;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px 13px;min-height:40px;font-size:14px}
+.sheet hr{border:0;border-top:1px solid var(--ln);margin:10px 0 2px;width:100%}
+textarea.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;min-height:46vh;min-height:46dvh;border:1px solid var(--ln);border-radius:8px;padding:12px}
+.empty{padding:48px 8px;text-align:center;color:var(--mut)}
+select{background:var(--bg);color:var(--ink)}
+option{background:var(--bg);color:var(--ink)}
+#app{position:relative;z-index:1}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.24}
+#bg .g{position:absolute;height:auto;fill:none;stroke:var(--ac);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+#bg .g1{width:clamp(320px,36vw,560px);left:-60px;top:4vh;transform:rotate(-12deg)}
+#bg .g2{width:clamp(240px,24vw,380px);right:-30px;top:38vh;transform:rotate(8deg)}
+#bg .g3{width:clamp(300px,32vw,500px);left:-90px;top:78vh;transform:rotate(10deg)}
+@media (prefers-color-scheme:dark){#bg{opacity:.32}}
+:root[data-theme="dark"] #bg{opacity:.32}
+:root[data-theme="light"] #bg{opacity:.24}
+@media (min-width:760px){
+ :root{--w:720px}
+ header,main{padding-inline:28px}
+ .modal{align-items:center}
+ .sheet{border-radius:20px;max-width:min(600px,92vw);padding-bottom:20px}
+}
+@media (max-width:380px){
+ header,main{padding-inline:14px}
+ .bar button,.acts button{padding-inline:8px;font-size:13px}
+ .tools{gap:6px}
+}
+@media (max-height:480px) and (orientation:landscape){
+ header{padding-block:6px}
+ header.hl{padding-top:10px}
+ header h1.big{font-size:22px}
+ main{padding-bottom:70px}
+ .fb{padding-block:6px}
+}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><svg style="position:absolute;width:0;height:0"><defs>
+<linearGradient id="fd" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="410" y2="0"><stop offset="0" style="stop-color:var(--ac);stop-opacity:0"/><stop offset=".18" style="stop-color:var(--ac);stop-opacity:1"/><stop offset=".82" style="stop-color:var(--ac);stop-opacity:1"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:0"/></linearGradient>
+<linearGradient id="fd2" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="280" y2="0"><stop offset="0" style="stop-color:var(--ac);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--ac);stop-opacity:1"/><stop offset=".75" style="stop-color:var(--ac);stop-opacity:1"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:0"/></linearGradient>
+<symbol id="stv" viewBox="0 0 420 240"><g stroke="url(#fd)" stroke-width="1.2"><path d="M10 60H410"/><path d="M10 80H410"/><path d="M10 100H410"/><path d="M10 120H410"/><path d="M10 140H410"/></g><path d="M130 60V140M270 60V140" stroke-width=".8" opacity=".7"/><path d="M402 60V140" stroke-width="1"/><path d="M408 60V140" stroke-width="3.5"/><path d="M44 38V166" stroke-width="1.8"/><circle cx="44" cy="112" r="15" stroke-width="1.6"/><circle cx="38" cy="172" r="5.5" stroke-width="1.6"/><path d="M44 38C64 42 62 74 44 92" stroke-width="1.6"/><ellipse cx="160" cy="120" rx="7.5" ry="5.5" transform="rotate(-20 160 120)" style="fill:var(--ac)"/><path d="M167 119V76" stroke-width="1.6"/><ellipse cx="200" cy="100" rx="7.5" ry="5.5" transform="rotate(-20 200 100)" style="fill:var(--ac)"/><ellipse cx="235" cy="90" rx="7.5" ry="5.5" transform="rotate(-20 235 90)" style="fill:var(--ac)"/><path d="M207 99V56" stroke-width="1.6"/><path d="M242 89V46" stroke-width="1.6"/><path d="M207 56L242 46" stroke-width="5" stroke-linecap="butt"/><ellipse cx="300" cy="80" rx="7.5" ry="5.5" transform="rotate(-20 300 80)" style="fill:none"/><path d="M293 81V124" stroke-width="1.6"/><ellipse cx="335" cy="130" rx="7.5" ry="5.5" transform="rotate(-20 335 130)" style="fill:var(--ac)"/><ellipse cx="362" cy="120" rx="7.5" ry="5.5" transform="rotate(-20 362 120)" style="fill:var(--ac)"/><path d="M342 129V86" stroke-width="1.6"/><path d="M369 119V76" stroke-width="1.6"/><path d="M342 86L369 76" stroke-width="4" stroke-linecap="butt"/><path d="M342 95L369 85" stroke-width="4" stroke-linecap="butt"/><circle cx="160" cy="120" r="17" stroke-width=".9" stroke-dasharray="2 3" style="stroke:var(--ch)"/><path d="M70 34H400" stroke-width=".9" stroke-dasharray="1 7" style="stroke:var(--ch)"/><circle cx="130" cy="34" r="2" style="fill:var(--ch);stroke:none"/><circle cx="270" cy="34" r="2" style="fill:var(--ch);stroke:none"/><circle cx="402" cy="34" r="2" style="fill:var(--ch);stroke:none"/><path d="M5 20H15M10 15V25" stroke-width=".9" style="stroke:var(--ch)"/><path d="M405 20H415M410 15V25" stroke-width=".9" style="stroke:var(--ch)"/><path d="M5 222H15M10 217V227" stroke-width=".9" style="stroke:var(--ch)"/><path d="M10 192Q40 160 70 192T130 192T190 192T250 192T310 192T370 192T410 192" stroke="url(#fd)" stroke-width="1.2"/><path d="M10 206Q40 182 70 206T130 206T190 206T250 206T310 206T370 206T410 206" stroke="url(#fd)" stroke-width=".6" opacity=".7"/></symbol>
+<symbol id="nts" viewBox="0 0 300 360"><circle cx="20" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="20" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="20" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="20" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="20" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="20" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="36" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="36" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="36" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="36" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="36" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="36" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="52" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="52" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="52" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="52" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="52" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="52" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="68" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="68" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="68" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="68" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="68" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="68" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="84" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="84" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="84" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="84" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="84" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="84" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="100" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="100" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="100" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="100" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="100" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="100" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="116" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="116" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="116" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="116" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="116" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="116" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="132" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="132" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="132" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="132" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="132" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="132" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="148" cy="20" r="1" style="fill:var(--ch);stroke:none"/><circle cx="148" cy="36" r="1" style="fill:var(--ch);stroke:none"/><circle cx="148" cy="52" r="1" style="fill:var(--ch);stroke:none"/><circle cx="148" cy="68" r="1" style="fill:var(--ch);stroke:none"/><circle cx="148" cy="84" r="1" style="fill:var(--ch);stroke:none"/><circle cx="148" cy="100" r="1" style="fill:var(--ch);stroke:none"/><circle cx="150" cy="210" r="112" stroke-width=".9" stroke-dasharray="2 6" style="stroke:var(--ch)"/><circle cx="150" cy="210" r="134" stroke-width=".6" opacity=".7"/><ellipse cx="80" cy="236" rx="7.5" ry="5.5" transform="rotate(-20 80 236)" style="fill:var(--ac)"/><ellipse cx="150" cy="218" rx="7.5" ry="5.5" transform="rotate(-20 150 218)" style="fill:var(--ac)"/><path d="M87 235V170" stroke-width="2"/><path d="M157 217V152" stroke-width="2"/><path d="M87 170L157 152" stroke-width="8" stroke-linecap="butt"/><ellipse cx="212" cy="282" rx="7.5" ry="5.5" transform="rotate(-20 212 282)" style="fill:var(--ac)"/><path d="M219 281V230" stroke-width="2"/><ellipse cx="60" cy="308" rx="7.5" ry="5.5" transform="rotate(-20 60 308)" style="fill:none"/><path d="M67 307V254" stroke-width="1.8"/><path d="M67 254C82 260 90 272 86 290" stroke-width="1.8"/><ellipse cx="236" cy="130" rx="7.5" ry="5.5" transform="rotate(-20 236 130)" style="fill:var(--ac)"/><ellipse cx="268" cy="120" rx="7.5" ry="5.5" transform="rotate(-20 268 120)" style="fill:var(--ac)"/><path d="M243 129V80" stroke-width="1.8"/><path d="M275 119V70" stroke-width="1.8"/><path d="M243 80L275 70" stroke-width="5" stroke-linecap="butt"/><path d="M243 92L275 82" stroke-width="5" stroke-linecap="butt"/><path d="M20 342Q150 296 280 342" stroke="url(#fd2)" stroke-width="1.2"/><path d="M20 352Q150 312 280 352" stroke="url(#fd2)" stroke-width=".6" opacity=".7"/><path d="M15 196H25M20 191V201" stroke-width=".9" style="stroke:var(--ch)"/><path d="M275 230H285M280 225V235" stroke-width=".9" style="stroke:var(--ch)"/><path d="M175 24H185M180 19V29" stroke-width=".9" style="stroke:var(--ch)"/><circle cx="150" cy="100" r="2" style="fill:var(--ch);stroke:none"/><circle cx="212" cy="236" r="2.5" style="fill:var(--ch);stroke:none"/></symbol>
+</defs></svg><svg class="g g1" viewBox="0 0 420 240"><use href="#stv"/></svg><svg class="g g2" viewBox="0 0 300 360"><use href="#nts"/></svg><svg class="g g3" viewBox="0 0 420 240"><use href="#stv"/></svg></div>
+<div id="app"></div>
+<script>
+const KEY='cancionero_v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SAMPLE={id:uid(),title:'Canción de ejemplo',text:'Intro: G  D  Em  C\n\nG            D\nTu amor me sostiene hoy\nEm           C\nTu fidelidad no cambia\nG            D\nCantaré con gratitud\nC       D      G\nA ti, mi Señor y mi Dios'};
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.books||!S.books.length)S={es:false,cur:0,books:[{id:uid(),name:'Mi cancionero',songs:[SAMPLE]}]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const PRELOAD={"name": "Misa de Domingo 12hs", "songs": [{"title": "En el nombre del Padre", "text": "DO                 DO7\nEn nombre del Padre,\n              FA\nEn nombre del Hijo\n              DO         SOL\nEn nombre del Santo Espíritu\n           DO  SOL\nEstamos aquí (bis)\n\n      FA     SOL\nPara cantar alabar\nMIm        LAm\nBendecir y adorar\n       REm\nGlorificar\nSOL           SOLm Do7\nal Dios de la vida\n\n      FA     SOL\nPara cantar alabar\nMIm        LAm\nBendecir y adorar\n       REm SOL\nGlorificar\n           DO\nEstamos aquí.", "author": "Sin Autor", "mom": "Entrada", "yt": ""}, {"title": "Señor ten piedad (Largo)", "text": "DO                        DO7\nSeñor ten Piedad de nosotros\nFa                    Do\nSeñor ten Piedad de nosotros\nMim                   fa\nSeñor ten Piedad de nosotros\n        DO  SOL DO   LA7\nTen Piedad Señor.\n\nRE                        RE7\nCristo ten Piedad de nosotros\nSol                    RE\nCristo ten Piedad de nosotros\nFA#m                   SOL\nCristo ten Piedad de nosotros\n        RE  LA RE     SI7\nCristo ten Piedad.\n\nMI                        MI7\nSeñor ten Piedad de nosotros\nLa                    MI\nSeñor ten Piedad de nosotros\nSOL#m                   LA\nSeñor ten Piedad de nosotros\n        MI  SI MI\nTen Piedad Señor.", "author": "", "mom": "Kirye", "yt": ""}, {"title": "Te ofrecemos Señor el pan", "text": "        MIm               RE\nTe ofrecemos, Señor, el pan,\n        MIm               RE\nPan de vida te harás, y así\n        SOL\njuntos podremos ser\n        LAm\ncomo hermanos al fin,\n       MIm\nes el signo de amor\n     RE        MIm\nque Vos nos pedís.\n\nEste vino que aquí está\npara que vos, Señor, vivas\nes bebida de luz\npara poder guiar\na los hombres que hoy\nbuscan tu amistad.\n\nCon sincera humildad, Señor,\nqueremos ofrendar amor,\nalegría, dolor\ny, en nuestra pequeñez,\nel cansancio también\ndejar a tus pies.", "author": "", "mom": "Ofertorio", "yt": ""}, {"title": "Canción del grano de trigo", "text": " LA            MI      FA#m     RE\n/Sé como el grano de trigo que cae\n      MI       MI7  LA\nen tierra y desaparece.\nY aunque te duela la muerte de hoy,\nmira la espiga que crece./\n\nLA           MI\nUn trigal será mi Iglesia,\nRE         MI        LA LA7\nque guardará mis entregas,\nRE      MI         LA          FA#m\nfecundadas por la sangre de Aquel,\nMI                  LA\nque dio su vida por ella.\n\nCiudad nueva, del amor,\ndonde vivirá el pueblo,\nque en los brazos de su dueño nació,\nsostenida de un madero.\n\nYo mi vida he de entregar\npara aumentar la cosecha,\nque el sembrador al final buscará,\ny llegará a ser eterna.\n\nY un día al Padre volveré\na descubrir el secreto\nde la pequeña semilla, que, fiel,\ncobró su herencia en el Cielo.", "author": "", "mom": "Ofertorio", "yt": ""}, {"title": "Coplas de Yaraví", "text": "FA DO MI7 LAm  FA DO MI7 LAm  MI7 LAm MI7 LAm\n\n   LAm                    FA\nSeñor, que nuestra vida sea\n                SOL      DO  MI7\ncual una quena simple y recta,\nLAm            DO    SOL  LAm\npara que Tú puedas llenarla,\nSOL        LAm    MI7 LAm\nllenarla con tu música. (bis)\n\nSeñor, que nuestra vida sea\nsemilla suelta por el aire,\npara que Tú puedas sembrarla,\nsembrarla donde quieras. (bis)\n\nSeñor, que nuestra vida sea\narcilla blanda entre tus manos,\npara que Tú puedas formarla,\nformarla a tu manera. (bis)\n\nSeñor, que nuestra vida sea\nleñita humilde y siempre seca,\npara que Tú puedas quemarla,\nquemarla para el pobre. (bis)", "author": "P. Osvaldo Catena", "mom": "Ofertorio", "yt": ""}, {"title": "Esto que soy, eso te doy", "text": "LA\nA veces me pregunto por qué yo...\n   FA#m                       RE\ny sólo me respondes porque quiero\n    SIm                          MI\nEs un misterio grande que nos llames\n  LA          MI           LA\nasí tal como somos a tu encuentro.\nEntonces redescubro la verdad:\nmi vida, nuestra vida es un tesoro.\nSe trata entonces sólo de ofrecerte\ncon todo nuestro amor esto que somos.\n\n           MI           FA#m\n¿Que te daré? Que te daremos?\n          RE          LA\nsi todo todo es tu regalo.\n          RE           MIm            Sim\nTe ofreceré, te ofreceremos esto que somos\n          RE MI       LA\nesto que soy, eso te doy.\n\nEsto que soy eso es lo que te doy,\nesto que somos es lo que te damos.\nTú no desprecias nuestra vida humilde\nse trata de poner todo en tus manos.\nAquí van mis trabajos y mi fe,\nmis mates mis bajones y mis sueños,\ny todas las personas que me diste,\ndesde mi corazón te las ofrezco.\n\nVi tanta gente un domingo de sol,\nme sorprendió el latir de tantas vidas\nY adiviné tu brazo gigantezco\ny sé que sus historias recibías.\nPor eso el altar luce vino y pan:\nson signo y homenaje de la vida,\nmisterio de ofrecerte y recibirnos,\nhumanidad que Cristo diviniza.", "author": "P. Eduardo Meana", "mom": "Ofertorio", "yt": ""}, {"title": "Este es el momento", "text": "MI                 SOl#m\nEste es el momento de alegrar la mesa\nDO#m                 FA#m\ncon el vino y con el pan,\nSI7               FA#m\nque consagraremos y que ofreceremos\nSI7                   MI\ny que hemos de comulgar.\n\nEste es el momento de llegar confiados\na la mesa del altar,\nporque tu palabra vivificadora\nnos acaba de llamar.\n\nMI          MI7     LA\nPadre de Jesús bendice\nSI7                  MI\nlo que presentamos hoy,\n               MI7     LA\ny que al preparar la mesa\n               SI7                MI\nse renueve el gozo de saber tu amor. (bis)\n\nPan de nuestras vidas, pan de nuestras manos,\npan de nuestra juventud,\npan que hoy entregamos, juntos como hermanos\nen señal de gratitud.\n\nVino de la tierra buena y generosa,\nvino que ofrecemos hoy,\nlleva nuestras luchas, lleva nuestras penas,\nlleva nuestra sed de amor.", "author": "Marco López", "mom": "Ofertorio", "yt": ""}, {"title": "Ofrenda de amor", "text": "DO                             SOL\nPor los niños que empiezan la vida,\n         DO          FA         SOL\npor los hombres sin techo ni hogar,\n          DO                     SOL\npor los pueblos que sufren las guerras,\n        FA       SOL        DO    DO7\nte ofrecemos el vino y el pan.\n\nFA                     SOL\nPan y vino sobre el altar\n FA    SOL         DO\nson ofrendas de amor.\n LAm                  REm\nPan y vino serán después\n     SOL               DO\ntu Cuerpo y Sangre, Señor.\n\nPor los hombres que viven unidos,\npor los hombres que buscan la paz,\npor los pueblos que no te conocen,\nte ofrecemos el vino y el pan.\n\nPor aquellos a quienes queremos,\npor nosotros y nuestra amistad,\npor los vivos y por los difuntos,\nte ofrecemos el vino y el pan.", "author": "Gregorio Fernández", "mom": "Ofertorio", "yt": ""}, {"title": "Alma misionera", "text": "  SOL RE            MIm\nSeñor toma mi vida nueva\nDO                SOL\nantes de que la espera\nDO               RE\ndesgaste años en mí.\nEstoy dispuesto a los que quieras\nno importa lo que sea\nDO      RE      SOL   RE\nTú llámame a servir.\n\n     SOL          RE\nLlévame donde los hombres\n    MIm         DO          SOL\nnecesiten tus palabras, necesiten\nLA              RE\nmis ganas de vivir.\nDonde falte la esperanza,\ndonde todo sea triste, simplemente\nDO       RE     SOL  RE\npor no saber de Ti.\n\nTe doy mi corazón sincero,\npara gritar sin miedo\nlo hermoso que es tu amor.\nSeñor, tengo alma misionera,\ncondúceme a la tierra\nque tenga sed de vos.\n\nY así, en marcha iré cantando\npor pueblos, predicando\ntu grandeza, Señor.\nTendré mis manos sin cansancio,\ntu historia entre mis labios,\ntu fuerza en la oración.", "author": "Mónica de la Canal", "mom": "Comunión", "yt": ""}, {"title": "Jesús te seguiré", "text": "   RE     FA#  SIm       SOL         LA\nJesús te seguiré, donde me lleves iré\n        RE       LA        SIm\nmuéstrame ese lugar donde vives\n         SOL      MI       LA\nquiero quedarme contigo allí.\n\n      SIm         SOL          MI           SIm\nEscuchando tus palabras algo nuevo nace en mí\n                    SOL         LA             SIm\nes que nunca nadie nos había venido a hablar así.\n        RE        SOL               LA\nAhora veo claro, la verdad está en Ti.\n¡Aleluya, Gloria al Señor!\n\nHoy he visto como se aman los que viven junto a Ti.\nHace tiempo que sediento había querido amar así.\nAhora siento que tu amor viene hacia mí.\n¡Aleluya , Gloria al Señor!\n\nHoy he visto a los leprosos sanos y a los ciegos ver.\nHasta el pan multiplicaste, para darles de comer.\n¡Oh Maestro bueno, todo lo haces bien!\n¡Aleluya , Gloria al Señor!", "author": "Daniel Poli", "mom": "Comunión", "yt": ""}, {"title": "Pescador de hombres", "text": "DO SOL                  LAm  DO7\nTú, has venido a la orilla,\n           FA   REm                    SOL\nno has buscado     ni a sabios ni a ricos,\n            DO  SOL          LAm    LAm7\ntan sólo quieres  que yo te siga.\n   FA SOL                  DO    LAm\nSeñor, me has mirado a los ojos,\n     FA   SOL             DO      DO7\nsonriendo, has dicho mi nombre,\n        FA SOL             DO    LAm\nen la arena  he dejado mi barca,\n         REm SOL7           DO\njunto a Ti,  buscaré otro mar.\n\nTú, sabes bien lo que tengo,\nen mi barca no hay oro ni espada,\ntan sólo redes y mi trabajo.\n\nTú, necesitas mis manos,\nmi cansancio que a otros descanse,\namor que quiera seguir amando.\n\nTú, pescador de otros lagos,\nansia eterna de hombres que esperan\namigo bueno que así me llamas.", "author": "P.Cesáreo Gabaráin", "mom": "Comunión", "yt": ""}, {"title": "Danos siempre de este pan", "text": "D     A7              Bm  D  G       B7         Em\nDanos siempre de este Pan,   que nos une en comunión,\nG      Gm         D  Bm  Em   A7          D    D7\nPan de vida y esperanza, verdadero pan de Dios;\nG      Gm         D  Bm  Em   A7          D    F#7\nPan de vida y esperanza, verdadero pan de Dios.\n\n      Bm                    F#m\nSomos todos invitados, a la Mesa del Señor;\n         G                           C            A7\ndonde Él mismo se ha entregado, para darse en comunión.\n    Bm                         F#m\nComeremos de su Carne, que nos une en amistad;\n    G                         C            A7\nbeberemos de su Sangre, con sabor de eternidad.\n\nComo granos de la espiga, que se han hecho un solo Pan;\nestrechemos nuestras vidas, y busquemos la unidad.\nTodos nuestros sentimientos, sean solo para Dios;\nque seamos instrumentos, en las manos del Señor.\n\nEste Pan que compartimos, y este Cáliz de amistad;\nson también un anticipo, del Banquete celestial.\nMientras tanto como Iglesia, caminamos hacia Dios;\nesperando la venida, que Jesús nos prometió.\n\nEl Señor nos ha elegido, y en la Cruz nos redimió;\ncon los brazos extendidos, por nosotros se entregó.\nOjalá que en esta vida, no perdamos la ilusión;\nde entregarnos sin medida, como Dios nos enseñó.", "author": "Néstor Gallego", "mom": "Comunión", "yt": "https://www.youtube.com/watch?v=Pv64SP4GGdI&t=8s"}, {"title": "Misión del apóstol", "text": "RE              LA7           SIm\nQue misión tan bella es ser apóstol,\n SOL                        LA7\nseguir al Señor a donde Él vaya,\nRE            FA#m        SIm\nanunciar con gozo su Evangelio,\n              SOL          LA7          RE\nser para los hombres forjadores de su paz.\n\nTanto nos amó que al despedirse,\nen la Santa Cena aquella tarde,\nnos dio como Pan su propio Cuerpo\ny su Sangre como Vino de fraternidad.\n\nTanto nos amó que en el Calvario,\nal ver a su Madre, a Juan le dio\na María como nuestra madre,\nmadre de los hombres,\nmadre del Hijo de Dios.\n\nTanto nos amó que un Viernes Santo\nclavado en la cruz Cristo murió.\nEn su muerte Él nos dio la Vida,\nvida de alegría, vida de hijos de Dios.", "author": "", "mom": "Comunión", "yt": ""}, {"title": "Queremos ofrecerte", "text": "MI           DO#m   LA              SI7\nQueremos ofrecerte con nuestra oración\nMI            Do#m  LA            SI7\njunto al pan y vino   nuestro corazón\n      MI           Do#m     LA            SI7\nTe ofrecemos la alegría de vivir en tu presencia\n   MI              Do#m     LA              SI7\nLa dicha de congregarnos nuevamente hoy a tu mesa\n\n\nNuestro pan y vino   se convertirán\nen tu Cuerpo y Sangre   que nos salvará\nal comer hoy de tu Cuerpo, beber tu preciosa Sangre\nque será en nuestras vidas la Gracia Santificante.\n\n\nMI                     Do#m   LA  SI7      MI\n Te ofrecemos Señor    todo, todo lo que somos.", "author": "", "mom": "Ofertorio", "yt": ""}]};
+(function(){
+  if(S.pre1)return;
+  const only=S.books.length===1&&S.books[0].name==='Mi cancionero'&&S.books[0].songs.length===1&&S.books[0].songs[0].title==='Canción de ejemplo';
+  let i=S.books.findIndex(b=>b.name===PRELOAD.name);
+  if(i<0){const b={id:uid(),name:PRELOAD.name,songs:PRELOAD.songs.map(x=>({id:uid(),title:x.title,text:x.text,author:x.author||'',mom:x.mom||'',yt:x.yt||''}))};
+    if(only){S.books=[b];i=0}else{S.books.push(b);i=S.books.length-1}}
+  S.cur=i;S.pre1=true;save();
+})();
+const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
+const isDark=()=>S.theme==='dark'||(S.theme!=='light'&&sysDark());
+function applyTheme(){const r=document.documentElement;if(S.theme==='dark'||S.theme==='light')r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme')}
+const themeSeg=()=>{const t=S.theme||'auto';return '<div class="seg">'+[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(x=>'<button data-a="th" data-k="'+x[0]+'" style="flex:1" class="'+(t===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'};
+const book=()=>S.books[S.cur];
+const song=()=>book().songs.find(x=>x.id===v.id);
+let v={view:'list',q:'',id:null,shift:0,edit:null};
+let sel=null;
+
+/* ---------- acordes ---------- */
+const RT='(Do|DO|Re|RE|Mi|MI|Fa|FA|Sol|SOL|La|LA|Si|SI|[A-G])(#|b)?';
+const SUF='((?:maj|min|dim|aug|sus|add|m|M|\\+|-)?\\d*(?:(?:sus|add|maj|b|#)?\\d+)*)';
+const CH=new RegExp('^'+RT+SUF+'(?:/'+RT+')?$');
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11,Do:0,Re:2,Mi:4,Fa:5,Sol:7,La:9,Si:11,DO:0,RE:2,MI:4,FA:5,SOL:7,LA:9,SI:11};
+const N={us:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],usb:['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],
+es:['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'],esb:['Do','Reb','Re','Mib','Mi','Fa','Solb','Sol','Lab','La','Sib','Si']};
+function note(r,a,shift,es){
+  let i=(SEMI[r]+(a==='#'?1:a==='b'?-1:0)+shift+120)%12;
+  const flat=shift<0||(shift===0&&a==='b');
+  return N[(es?'es':'us')+(flat?'b':'')][i];
+}
+function conv(tok,shift,es){
+  const m=CH.exec(tok); if(!m)return tok;
+  return note(m[1],m[2],shift,es)+m[3]+(m[4]?'/'+note(m[4],m[5],shift,es):'');
+}
+const isChordLine=l=>{const t=l.trim().split(/\s+/);return l.trim()!==''&&t.every(x=>CH.test(x))};
+function convLine(l,shift,es){
+  if(!isChordLine(l))return l;
+  let out='',re=/\S+/g,m;
+  while((m=re.exec(l))){
+    while(out.length<m.index)out+=' ';
+    if(out&&!out.endsWith(' '))out+=' ';
+    out+=conv(m[0],shift,es);
+  }
+  return out;
+}
+const convText=(t,shift,es)=>t.split('\n').map(l=>convLine(l,shift,es)).join('\n');
+function firstChord(t,shift,es){
+  for(const l of t.split('\n')){if(isChordLine(l))return conv(l.trim().split(/\s+/)[0],shift,es)}
+  return '';
+}
+
+/* ---------- interfaz ---------- */
+function modal(html,after){
+  closeM();
+  const d=document.createElement('div');d.className='modal';d.id='modal';
+  d.innerHTML='<div class="sheet">'+html+'</div>';
+  d.addEventListener('click',e=>{if(e.target===d)closeM()});
+  document.body.appendChild(d);
+  if(after)after(d);
+}
+const closeM=()=>{const m=document.getElementById('modal');if(m)m.remove()};
+function ask(title,val,ok){
+  modal('<h2>'+esc(title)+'</h2><input id="ai" value="'+esc(val)+'"><button class="p" id="aok">Guardar</button>',d=>{
+    d.querySelector('#aok').onclick=()=>{const x=d.querySelector('#ai').value.trim();if(x){closeM();ok(x)}};
+  });
+}
+function sure(msg,ok){
+  modal('<h2>'+esc(msg)+'</h2><button class="d" id="yes">Eliminar</button><button id="no">Cancelar</button>',d=>{
+    d.querySelector('#yes').onclick=()=>{closeM();ok()};d.querySelector('#no').onclick=closeM;
+  });
+}
+const A=s=>(s.author||'').trim();
+const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:''};
+const byTitle=(a,b)=>a.title.localeCompare(b.title,'es');
+const M=s=>(s.mom||'').trim();
+const hasMom=()=>book().songs.some(s=>M(s));
+const allMoms=()=>[...new Set(S.books.flatMap(b=>b.songs.map(M)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+const mode=()=>S.sort==='autor'?'autor':(S.sort==='momento'&&hasMom()?'momento':'titulo');
+const GK=(s,m)=>m==='autor'?A(s):M(s);
+const sorted=()=>{const m=mode();return [...book().songs].sort((a,b)=>{
+  if(m==='titulo')return byTitle(a,b);
+  const ka=GK(a,m),kb=GK(b,m);if(!ka!==!kb)return ka?-1:1;
+  return ka.localeCompare(kb,'es')||byTitle(a,b);
+})};
+const sub=(s,m)=>{const p=[];if(m!=='autor'&&A(s))p.push(A(s));if(m!=='momento'&&M(s))p.push(M(s));return p.length?'<em class="au">'+esc(p.join(' \u00b7 '))+'</em>':''};
+function sortBar(){const m=mode();
+  const b=(k,t)=>'<button data-a="so" data-k="'+k+'" style="flex:1" class="'+(m===k?'on':'')+'">'+t+'</button>';
+  return '<div class="bar" style="align-items:center"><span class="mut">Ver por</span><div class="seg" style="flex:1">'+b('titulo','T\u00edtulo')+b('autor','Autor')+(hasMom()?b('momento','Momento'):'')+'</div></div>';
+}
+function videoHTML(s){
+  const y=ytId(s.yt);if(!y)return '';
+  return '<div class="acts" style="margin-top:12px"><button data-a="vid">'+(v.vid?'Ocultar video':'Ver video')+'</button><a class="lk" style="padding-inline:16px" href="https://youtu.be/'+y+'" target="_blank" rel="noopener">Abrir en YouTube</a></div>'+
+  (v.vid?'<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+y+'" title="Video de la canción" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="mut" style="margin:6px 0 0">Si ves un error, ese video no permite reproducirse dentro de otras páginas. Usá “Abrir en YouTube”.</p>':'');
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+/* ---------- diagramas de acordes ---------- */
+const GUIT=[40,45,50,55,59,64];
+const PRESETS=[['Sol Do Mi La Mi (universal)','G C E A E'],['Re Sol Si Mi Si','D G B E B'],['Fa Sib Re Sol Re','F Bb D G D'],['La Re Fa# Si Fa#','A D F# B F#']];
+const NOTE_RE=/(Do|DO|Re|RE|Mi|MI|Fa|FA|Sol|SOL|La|LA|Si|SI|[A-Ga-g])(#|b)?/g;
+function parseTuning(str){
+  const out=[];
+  const rest=String(str||'').replace(NOTE_RE,(m,r,a)=>{const R=r.length>1?r:r.toUpperCase();out.push((SEMI[R]+(a==='#'?1:a==='b'?-1:0)+12)%12);return ' '});
+  return out.length===5&&!/[^\s,.\-\/]/.test(rest)?out:null;
+}
+function chT(){
+  const c=S.ch||{i:0,c:''};
+  if(c.i>=0&&PRESETS[c.i])return{label:PRESETS[c.i][0],pcs:parseTuning(PRESETS[c.i][1])};
+  const p=parseTuning(c.c);
+  return p?{label:c.c.trim(),pcs:p}:{label:PRESETS[0][0],pcs:parseTuning(PRESETS[0][1])};
+}
+function quality(suf){
+  let s=suf.replace(/^M(?!aj)/,'maj').replace(/^min/,'m').replace(/^-/,'m');
+  const adds=[];s=s.replace(/add(\d+)/g,(_,n)=>{adds.push(+n);return ''});
+  let third=4,fifth=7;const ex=[];
+  if(s==='5')third=null;
+  if(/^m(?!aj)/.test(s))third=3;
+  if(/dim/.test(s)){third=3;fifth=6}
+  if(/aug|\+/.test(s))fifth=8;
+  if(/b5/.test(s))fifth=6;
+  if(/#5/.test(s))fifth=8;
+  if(/sus2/.test(s))third=2;else if(/sus/.test(s))third=5;
+  let sev=null;
+  if(/maj(7|9|11|13)/.test(s))sev=11;else if(/dim7/.test(s))sev=9;else if(/(7|9|11|13)/.test(s))sev=10;
+  if(/6/.test(s)&&sev==null)ex.push(9);
+  if(/(^|[^b#1])9/.test(s))ex.push(2);
+  if(/b9/.test(s))ex.push(1);
+  if(/#9/.test(s))ex.push(3);
+  if(/11/.test(s))ex.push(5);
+  if(/13/.test(s))ex.push(9);
+  adds.forEach(n=>ex.push({2:2,4:5,6:9,9:2,11:5,13:9}[n]??2));
+  const iv=[0];if(third!=null)iv.push(third);iv.push(fifth);if(sev!=null)iv.push(sev);iv.push(...ex);
+  const req=[0];if(third!=null)req.push(third);if(sev!=null)req.push(sev);
+  return{iv,req,fifth};
+}
+function analyze(tok){
+  const m=CH.exec(tok);if(!m)return null;
+  const pc=(r,a)=>(SEMI[r]+(a==='#'?1:a==='b'?-1:0)+120)%12;
+  const q=quality(m[3]);
+  return{root:pc(m[1],m[2]),bass:m[4]?pc(m[4],m[5]):null,...q};
+}
+function voicings(c,strs,guitar){
+  const n=strs.length,tones=new Set(c.iv.map(i=>(c.root+i)%12));
+  if(c.bass!=null)tones.add(c.bass);
+  const req=c.req.map(i=>(c.root+i)%12);if(c.bass!=null)req.push(c.bass);
+  const fifth=(c.root+c.fifth)%12;
+  function search(minS){
+    const res=new Map();
+    function evalv(v){
+      const snd=[];for(let k=0;k<n;k++)if(v[k]>=0)snd.push(k);
+      if(snd.length<minS)return;
+      for(let i=snd[0];i<=snd[snd.length-1];i++)if(v[i]<0)return;
+      const pcs=new Set(snd.map(k=>(strs[k]+v[k])%12));
+      for(const r of req)if(!pcs.has(r))return;
+      const fr=snd.filter(k=>v[k]>0);
+      let fingers=fr.length,barre=null;
+      if(fr.length){
+        const F=Math.min(...fr.map(k=>v[k])),at=fr.filter(k=>v[k]===F);
+        if(at.length>=(guitar?3:2)||(at.length>=2&&Math.min(...at)===snd[0]&&Math.max(...at)===snd[snd.length-1])){
+          const a=Math.min(...at),b=Math.max(...at);let ok=true;
+          for(let i=a;i<=b;i++)if(v[i]<F)ok=false;
+          if(ok){barre={F,a,b};fingers=fr.length-at.length+1}
+        }
+      }
+      if(fingers>4)return;
+      if(guitar&&c.req.length===1&&snd.length>4)return;
+      let s=fingers*2+(fr.length?Math.max(...fr.map(k=>v[k])):0)*1.2+(n-snd.length)*(guitar?3:5)-snd.filter(k=>v[k]===0).length*0.8+(barre?1.5:0);
+      if(!pcs.has(fifth))s+=2;
+      if(guitar)for(const i of snd)if(v[i]===0&&i>0&&i<n-1&&v[i-1]>0&&v[i+1]>0&&v[i-1]+v[i+1]>=4)s+=4;
+      if(guitar){const low=(strs[snd[0]]+v[snd[0]])%12;if(c.bass!=null){if(low!==c.bass)s+=20}else if(low!==c.root)s+=8}
+      res.set(v.join(','),{v:v.slice(),s,barre});
+    }
+    for(let base=1;base<=9;base++){
+      const opts=strs.map(p=>{
+        const o=[-1];
+        if(base<=3&&tones.has(p%12))o.push(0);
+        for(let f=base;f<base+4;f++)if(tones.has((p+f)%12))o.push(f);
+        return o;
+      });
+      const cur=new Array(n);
+      const rec=k=>{if(k===n){evalv(cur);return}for(const f of opts[k]){cur[k]=f;rec(k+1)}};
+      rec(0);
+    }
+    return [...res.values()].sort((x,y)=>x.s-y.s).slice(0,6);
+  }
+  for(let m=(c.req.length===1?2:4);m>=2;m--){const r=search(m);if(r.length)return r}
+  return [];
+}
+function diagram(r,n,label){
+  if(!r)return '<div class="mut" style="padding:24px 0">No encontr\u00e9 una posici\u00f3n c\u00f3moda.</div>';
+  const v=r.v,fr=v.filter(f=>f>0),maxF=fr.length?Math.max(...fr):1,minF=fr.length?Math.min(...fr):1;
+  const base=maxF<=4?1:minF,rows=4,gap=20,x0=28,y0=34,W=x0*2+gap*(n-1),H=y0+rows*gap+12;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.round(W*1.25)+'" style="max-width:100%;height:auto;color:var(--ink)" role="img" aria-label="'+esc(label)+'">';
+  for(let i=0;i<=rows;i++){const y=y0+i*gap;s+='<line x1="'+x0+'" y1="'+y+'" x2="'+(x0+gap*(n-1))+'" y2="'+y+'" stroke="currentColor" stroke-width="'+(i===0&&base===1?4:1)+'"/>'}
+  for(let k=0;k<n;k++){const x=x0+k*gap;s+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+rows*gap)+'" stroke="currentColor" stroke-width="1.2"/>'}
+  if(base>1)s+='<text x="'+(x0-10)+'" y="'+(y0+gap*0.5+4)+'" font-size="12" text-anchor="end" fill="currentColor">'+base+'\u00aa</text>';
+  if(r.barre){const y=y0+(r.barre.F-base+0.5)*gap;s+='<rect x="'+(x0+r.barre.a*gap-7)+'" y="'+(y-7)+'" width="'+((r.barre.b-r.barre.a)*gap+14)+'" height="14" rx="7" fill="var(--ac)"/>'}
+  for(let k=0;k<n;k++){
+    const f=v[k],x=x0+k*gap;
+    if(f<0)s+='<text x="'+x+'" y="'+(y0-10)+'" font-size="13" text-anchor="middle" fill="currentColor">\u00d7</text>';
+    else if(f===0)s+='<circle cx="'+x+'" cy="'+(y0-14)+'" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+    else s+='<circle cx="'+x+'" cy="'+(y0+(f-base+0.5)*gap)+'" r="7" fill="var(--ac)"/>';
+  }
+  return s+'</svg>';
+}
+function chordM(tok){
+  const c=analyze(tok);if(!c)return;
+  const nm=N[S.es?'es':'us'];
+  const notes=[...new Set(c.iv.map(i=>nm[(c.root+i)%12]))].join(' \u00b7 ');
+  const G=voicings(c,GUIT,true);let H=[],gi=0,hi=0;
+  const opts=PRESETS.map((t,i)=>'<option value="'+i+'">'+esc(t[0])+'</option>').join('')+'<option value="c">Personalizada\u2026</option>';
+  modal('<h2>'+esc(tok)+'</h2><div class="mut">Notas: '+esc(notes)+'</div><div class="cds" id="dg"></div>'+
+    '<div class="sec">Afinaci\u00f3n del charango</div><select id="ct">'+opts+'</select>'+
+    '<input id="cc" placeholder="5 notas, ej.: Sol Do Mi La Mi" style="display:none"><div class="mut" id="cm"></div><button id="cx">Cerrar</button>',d=>{
+    const ct=d.querySelector('#ct'),cc=d.querySelector('#cc'),cm=d.querySelector('#cm');
+    const dr=()=>{
+      const t=chT(),gv=G.length?G[gi%G.length]:null,hv=H.length?H[hi%H.length]:null;
+      d.querySelector('#dg').innerHTML=
+        '<div class="cd"><b>Guitarra</b>'+diagram(gv,6,'Guitarra '+tok)+(G.length>1?'<button id="g2">Otra posici\u00f3n</button>':'')+'</div>'+
+        '<div class="cd"><b>Charango</b><span class="mut">'+esc(t.label)+'</span>'+diagram(hv,5,'Charango '+tok)+(H.length>1?'<button id="h2">Otra posici\u00f3n</button>':'')+'</div>';
+      const g2=d.querySelector('#g2'),h2=d.querySelector('#h2');
+      if(g2)g2.onclick=()=>{gi++;dr()};
+      if(h2)h2.onclick=()=>{hi++;dr()};
+    };
+    const calc=()=>{H=voicings(c,chT().pcs,false);hi=0;dr()};
+    const ch=S.ch||{i:0,c:''};
+    ct.value=ch.i>=0&&PRESETS[ch.i]?String(ch.i):'c';cc.value=ch.c||'';cc.style.display=ct.value==='c'?'block':'none';
+    ct.onchange=()=>{
+      if(ct.value==='c'){S.ch={i:-1,c:cc.value};cc.style.display='block';cc.focus();cm.textContent='Escrib\u00ed las 5 notas en orden, de izquierda a derecha como se ven en el diagrama.'}
+      else{S.ch={i:+ct.value,c:cc.value};cc.style.display='none';cm.textContent=''}
+      save();calc();
+    };
+    cc.oninput=()=>{
+      S.ch={i:-1,c:cc.value};
+      if(parseTuning(cc.value)){cm.textContent='';save();calc()}
+      else cm.textContent='Faltan notas: escrib\u00ed las 5, por ejemplo Sol Do Mi La Mi.';
+    };
+    d.querySelector('#cx').onclick=closeM;
+    calc();
+  });
+}
+function selBarHTML(){
+  if(!sel)return '';
+  return '<div class="fb"><button class="p" data-a="selgo" style="width:100%"'+(sel.size?'':' disabled')+'>'+(sel.size?'Copiar '+sel.size+(sel.size>1?' canciones':' canción'):'Elegí canciones de la lista')+'</button></div>';
+}
+function refreshSel(){
+  document.getElementById('lst').innerHTML=listHTML();
+  const f=document.querySelector('.fb');if(f)f.outerHTML=selBarHTML();
+}
+const IC={edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',shs:'<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>',cp:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',delit:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'};
+function rowActs(s){
+  const b=(a,t,c)=>'<button class="ib'+(c||'')+'" data-a="'+a+'" data-id="'+s.id+'" data-tip="'+t+'" title="'+t+'" aria-label="'+t+': '+esc(s.title)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[a]+'</svg></button>';
+  return '<div class="ra">'+b('edit','Editar')+b('shs','Compartir')+b('cp','Copiar a otro cancionero')+b('delit','Eliminar',' d')+'</div>';
+}
+function listHTML(){
+  const q=norm(v.q.trim());
+  const md=mode(),au=md!=='titulo';
+  const arr=sorted().filter(s=>!q||norm(s.title).includes(q)||norm(A(s)).includes(q)||norm(M(s)).includes(q)||norm(s.text).includes(q));
+  if(!arr.length)return '<div class="empty">'+(book().songs.length?'No hay canciones que coincidan.':'Este cancionero está vacío. Agregá una canción o importá un archivo.')+'</div>';
+  let h='',last='',n=0;
+  if(!q&&!au){const ls=[...new Set(arr.map(s=>norm(s.title)[0].toUpperCase()))];
+    h+='<div class="letters">'+ls.map(l=>'<button data-a="jump" data-l="'+l+'">'+l+'</button>').join('')+'</div>'}
+  const gks=md==='momento'?[...new Set(arr.map(s=>M(s)||'Sin momento'))]:[];
+  if(md==='momento'&&!q&&gks.length>1)h+='<div class="letters">'+gks.map((g,i)=>'<button data-a="jump" data-l="g'+i+'">'+esc(g)+'</button>').join('')+'</div>';
+  for(const s of arr){
+    const l=au?(GK(s,md)||(md==='autor'?'Sin autor':'Sin momento')):norm(s.title)[0].toUpperCase();
+    if((au||!q)&&l!==last){h+='<div class="lh"'+(au?(md==='momento'?' id="L-g'+gks.indexOf(l)+'"':''):' id="L-'+l+'"')+'>'+esc(l)+'</div>';last=l}
+    h+='<div class="it'+(sel&&sel.has(s.id)?' sl':'')+'" data-a="'+(sel?'tog':'open')+'" data-id="'+s.id+'"><small>'+(++n)+'</small><span>'+esc(s.title)+sub(s,md)+'</span>'+(sel?'<span class="ck">'+(sel.has(s.id)?'☑':'☐')+'</span>':rowActs(s))+'</div>';
+  }
+  return h;
+}
+function render(){
+  if(v.view!=='list')sel=null;
+  const a=document.getElementById('app');
+  if(v.view==='list'){
+    a.innerHTML='<header class="hl"><h1 class="big">'+esc(book().name)+'</h1><div class="ics"><button class="ic" data-a="rb" title="Cambiar nombre" aria-label="Cambiar nombre">✏️</button><button class="ic" data-a="shb" title="Exportar este cancionero" aria-label="Exportar este cancionero">📤</button>'+(S.books.length>1?'<button class="ic" data-a="db" title="Eliminar cancionero" aria-label="Eliminar cancionero">🗑</button>':'')+'<button class="ic" data-a="thx" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro">'+(isDark()?'☀️':'🌙')+'</button><button class="ic" data-a="books" title="Mis cancioneros" aria-label="Mis cancioneros">☰</button></div></header>'+
+    '<main><div class="bar"><input id="q" type="search" placeholder="Buscar por título, autor, momento o letra" value="'+esc(v.q)+'"></div>'+sortBar()+(sel?'<div class="bar"><button data-a="selall" style="flex:1">Todas</button><button data-a="selx" style="flex:1">Cancelar</button></div>':'<div class="bar"><button data-a="imp" style="flex:1">Importar</button><button data-a="selm" style="flex:1">Seleccionar</button><button class="p" data-a="new" style="flex:1">+ Canción</button></div>')+'<div id="lst">'+listHTML()+'</div>'+selBarHTML()+'</main>';
+    document.getElementById('q').oninput=e=>{v.q=e.target.value;document.getElementById('lst').innerHTML=listHTML()};
+  }else if(v.view==='song'){
+    const s=song(),es=S.es;
+    const body=convText(s.text,v.shift,es).split('\n').map(l=>isChordLine(l)?l.split(/(\s+)/).map(x=>/^\s*$/.test(x)?x:'<span class="c cx" data-a="chord" data-c="'+esc(x)+'">'+esc(x)+'</span>').join(''):esc(l)).join('\n');
+    const k=firstChord(s.text,v.shift,es);
+    a.innerHTML='<header><button data-a="back">←</button><h1>'+esc(s.title)+'</h1></header><main>'+((s.author||s.mom)?'<p class="mut" style="margin:0 0 10px">'+(s.author?'Autor: <b>'+esc(s.author)+'</b>':'')+(s.author&&s.mom?' \u00b7 ':'')+(s.mom?'Momento: <b>'+esc(s.mom)+'</b>':'')+'</p>':'')+
+    '<div class="tools"><div class="seg"><button data-a="us" class="'+(es?'':'on')+'">C D E</button><button data-a="es" class="'+(es?'on':'')+'">Do Re Mi</button></div>'+
+    '<div class="seg"><button data-a="dn">−</button><button data-a="up">+</button></div>'+
+    '<div class="seg"><button data-a="fd" aria-label="Letra más chica">A−</button><button data-a="fu" aria-label="Letra más grande">A+</button></div>'+
+    '<span class="mut">'+(k?'Tono: <b>'+esc(k)+'</b>':'')+(v.shift?' ('+(v.shift>0?'+':'')+v.shift+')':'')+'</span></div>'+
+    (v.shift?'<div class="tools"><button class="p" data-a="keep">Guardar este tono</button><button data-a="reset">Volver al original</button></div>':'')+
+    '<pre style="font-size:'+(S.fs||14.5)+'px">'+body+'</pre><p class="mut" style="margin:8px 0 0">Tocá un acorde para ver cómo se toca en guitarra y charango.</p>'+videoHTML(s)+
+    '</main>';
+  }else{
+    const e=v.edit;
+    a.innerHTML='<header><button data-a="back">←</button><h1>'+(e.id?'Editar canción':'Nueva canción')+'</h1><button class="p" data-a="sv">Guardar</button></header><main>'+
+    '<input id="et" placeholder="Título" value="'+esc(e.title)+'"><input id="ea" placeholder="Autor o grupo (opcional)" value="'+esc(e.author||'')+'" style="margin-top:8px"><input id="eo" list="ml" placeholder="Momento (opcional): Alabanza, Adoraci\u00f3n\u2026" value="'+esc(e.mom||'')+'" style="margin-top:8px"><datalist id="ml">'+allMoms().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><input id="ey" inputmode="url" placeholder="Link de YouTube (opcional)" value="'+esc(e.yt||'')+'" style="margin-top:8px"><div class="mut" id="em" style="color:var(--dg)"></div><p class="mut">Escribí los acordes en una línea sobre la letra, alineados con la sílaba. Sirven cifrado americano (G, Am7) o español (Sol, Lam7).</p>'+
+    '<textarea id="ex" class="m" spellcheck="false" placeholder="G        D\nLetra de la canción">'+esc(e.text)+'</textarea></main>';
+  }
+}
+
+/* ---------- compartir / importar ---------- */
+function payload(name,songs){return JSON.stringify({t:'cancionero',name,songs:songs.map(s=>({title:s.title,text:s.text,author:s.author||'',mom:s.mom||'',yt:s.yt||''}))})}
+function shareM(title,json,fname,head){
+  modal('<h2>'+(head||'Compartir: '+esc(title))+'</h2><p class="mut">Tocá “Copiar texto” y pegalo donde quieras (WhatsApp, correo, notas). La otra persona lo pega en Importar.</p><textarea id="sj" readonly rows="5">'+esc(json)+'</textarea><button class="p" id="cc">Copiar texto</button>',d=>{
+    d.querySelector('#cc').onclick=async()=>{
+      const t=d.querySelector('#sj');t.select();
+      try{await navigator.clipboard.writeText(json);d.querySelector('#cc').textContent='Copiado'}catch(e){document.execCommand&&document.execCommand('copy')}
+    };
+  });
+}
+function parseImport(t){
+  t=t.trim();if(!t)return null;
+  try{const o=JSON.parse(t);
+    if(o&&o.songs)return{name:o.name,songs:o.songs.filter(s=>s.title&&s.text!=null)};
+    if(Array.isArray(o))return{songs:o.filter(s=>s.title&&s.text!=null)};
+  }catch(e){}
+  const songs=t.split(/^\s*-{3,}\s*$/m).map(c=>c.trim()).filter(Boolean).map(c=>{
+    const ls=c.split('\n');const title=ls[0].trim();let author='',mom='',yt='',i=1;
+    while(i<ls.length&&i<5){const m=/^\s*(autor|artista|banda|grupo|momento|youtube|link|video)\s*:\s*(.*)$/i.exec(ls[i]);if(!m)break;
+      const k=m[1].toLowerCase();if(/^(autor|artista|banda|grupo)$/.test(k))author=m[2].trim();else if(k==='momento')mom=m[2].trim();else yt=m[2].trim();i++}
+    return{title,author,mom,yt:ytId(yt)?yt:'',text:ls.slice(i).join('\n').replace(/^\n+/,'')};
+  });
+  return{songs};
+}
+function decodeBytes(buf){
+  const u=new Uint8Array(buf);
+  if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u);
+  if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^\uFEFF/,'')}
+  catch(e){return new TextDecoder('windows-1252').decode(u)}
+}
+function importM(){
+  modal('<h2>Importar canciones y cancioneros</h2><p class="mut">Cargá un archivo .txt o .json, o pegá el texto. En un .txt la primera línea es el título; separá varias canciones con una línea “---”.</p>'+
+  '<ul class="mut" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+
+  '<li><b>Autor, momento y YouTube (en .txt):</b> debajo del título podés poner líneas como “Autor: …”, “Momento: …” y “YouTube: …” (con el link). Se guardan como datos de la canción y no aparecen en la letra.</li>'+
+  '<li><b>Acordes:</b> escribilos en una línea sobre la letra, en cifrado americano (G, Am7) o español (Sol, Lam7). Se reconocen los dos.</li>'+
+  '<li><b>Archivos .json:</b> son los que genera “Compartir” o “Exportar”. Traen título, letra, autor, momento y link de YouTube, y pueden contener un cancionero o varios.</li>'+
+  '<li><b>Destino:</b> elegí en la lista de abajo a qué cancionero se agregan. Con “Como cancionero nuevo” se crea uno nuevo; si el archivo trae varios cancioneros, los restaura por separado. Si elegís uno existente, todas las canciones van a ese.</li>'+
+  '<li><b>Duplicados:</b> si ya existe una canción con el mismo título y la misma letra, no se agrega de nuevo.</li>'+
+  '<li><b>Acentos y ñ:</b> se detectan solos, tanto en archivos UTF-8 como en los de Windows.</li></ul>'+
+  '<input type="file" id="fi"><button id="pg">Pegar del portapapeles</button><textarea id="it" class="m" style="min-height:22vh" placeholder="O pegá aquí el texto"></textarea>'+
+  '<select id="tg">'+S.books.map((b,i)=>'<option value="'+i+'"'+(i===S.cur?' selected':'')+'>Agregar a: '+esc(b.name)+'</option>').join('')+'<option value="n">Como cancionero nuevo (o restaurar por separado)</option></select>'+
+  '<button class="p" id="go">Importar</button><div class="mut" id="msg"></div>',d=>{
+    d.querySelector('#pg').onclick=async()=>{
+      const m=d.querySelector('#msg'),t=d.querySelector('#it');
+      try{t.value=await navigator.clipboard.readText();m.textContent=t.value?'Texto pegado. Tocá Importar para agregarlo.':'El portapapeles está vacío.'}
+      catch(e){t.focus();m.textContent='Tu navegador no deja pegar con el botón: mantené apretado en el cuadro de texto y elegí Pegar.'}
+    };
+    d.querySelector('#fi').onchange=e=>{
+      const f=e.target.files[0],m=d.querySelector('#msg');if(!f)return;
+      m.textContent='Leyendo “'+f.name+'”…';
+      const r=new FileReader();
+      r.onload=()=>{d.querySelector('#it').value=decodeBytes(r.result);m.textContent='Archivo “'+f.name+'” cargado. Tocá Importar para agregarlo.'};
+      r.onerror=()=>{m.textContent='No pude leer ese archivo. Probá pegar su contenido en el cuadro de texto.'};
+      r.readAsArrayBuffer(f);
+    };
+    d.querySelector('#go').onclick=()=>{
+      let o=null;try{o=JSON.parse(d.querySelector('#it').value)}catch(e){}
+      if(o&&o.books){let n=0;
+        const tg0=d.querySelector('#tg').value;
+        for(const ib of o.books){let b;if(tg0!=='n'){S.cur=+tg0;b=S.books[S.cur]}else{b=S.books.find(x=>x.name===ib.name);if(!b){b={id:uid(),name:ib.name||'Importado',songs:[]};S.books.push(b)}}
+          for(const s of ib.songs||[]){if(s.title&&!b.songs.some(x=>x.title===s.title&&x.text===s.text)){b.songs.push({id:uid(),title:s.title,text:s.text||'',author:s.author||'',mom:s.mom||'',yt:s.yt||''});n++}}}
+        save();closeM();v={view:'list',q:'',id:null,shift:0,edit:null};render();return}
+      const p=parseImport(d.querySelector('#it').value);
+      if(!p||!p.songs.length){d.querySelector('#msg').textContent='No encontré canciones para importar.';return}
+      const tg=d.querySelector('#tg').value;let b;
+      if(tg==='n'){b={id:uid(),name:p.name||'Importado',songs:[]};S.books.push(b);S.cur=S.books.length-1}else{S.cur=+tg;b=S.books[S.cur]}
+      let n=0;for(const s of p.songs){if(!b.songs.some(x=>x.title===s.title&&x.text===s.text)){b.songs.push({id:uid(),title:s.title,text:s.text,author:s.author||'',mom:s.mom||'',yt:s.yt||''});n++}}
+      save();closeM();v={view:'list',q:'',id:null,shift:0,edit:null};render();
+    };
+  });
+}
+function booksM(){
+  modal('<h2>Mis cancioneros</h2><div class="sec">Tocá uno para abrirlo</div>'+S.books.map((b,i)=>'<button data-a="pick" data-i="'+i+'" class="bk '+(i===S.cur?'on':'')+'"><span>'+esc(b.name)+'</span><small>'+(i===S.cur?'abierto · ':'')+b.songs.length+' canciones</small></button>').join('')+
+  '<button data-a="nb" class="bk nw">+ Nuevo cancionero</button><hr><button class="ac" data-a="exp">Exportar todos los cancioneros</button><hr><div class="sec">Apariencia</div>'+themeSeg()+'<div class="sec">Fondo musical</div><select id="bgsel" style="width:100%">'+BGM.map(x=>'<option value="'+x[0]+'"'+((S.bgm||'mix')===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>');
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a,s=(a==='cpto'?book().songs.find(z=>z.id===window._cp):t.dataset.id?book().songs.find(z=>z.id===t.dataset.id):null)||(v.id&&v.view==='song'?song():null);if(a==='cp'&&s)window._cp=s.id;
+  switch(a){
+    case 'selm':sel=new Set();render();break;
+    case 'selx':sel=null;render();break;
+    case 'tog':{const id=t.dataset.id;if(sel.has(id))sel.delete(id);else sel.add(id);refreshSel();break}
+    case 'selall':{const q=norm(v.q.trim());book().songs.filter(z=>!q||norm(z.title).includes(q)||norm(A(z)).includes(q)||norm(M(z)).includes(q)||norm(z.text).includes(q)).forEach(z=>sel.add(z.id));refreshSel();break}
+    case 'selgo':{const ss=book().songs.filter(z=>sel.has(z.id));if(!ss.length)break;
+      shareM('Selección',payload(book().name,ss),'canciones-seleccionadas','Copiar '+ss.length+(ss.length>1?' canciones':' canción'));break}
+    case 'open':v={view:'song',q:v.q,id:t.dataset.id,shift:0,edit:null};render();scrollTo(0,0);break;
+    case 'back':v={view:v.view==='edit'&&v.edit.id?'song':'list',q:v.q,id:v.edit&&v.edit.id||null,shift:0,edit:null};render();break;
+    case 'jump':{const el=document.getElementById('L-'+t.dataset.l);if(el)el.scrollIntoView();break}
+    case 'chord':chordM(t.dataset.c);break;
+    case 'th':S.theme=t.dataset.k;save();applyTheme();booksM();break;
+    case 'thx':S.theme=isDark()?'light':'dark';save();applyTheme();render();break;
+    case 'so':S.sort=t.dataset.k;save();render();break;
+    case 'vid':v.vid=!v.vid;render();break;
+    case 'us':case 'es':S.es=a==='es';save();render();break;
+    case 'up':v.shift=(v.shift+1)%12;if(v.shift>6)v.shift-=12;render();break;
+    case 'fd':S.fs=Math.max(10,(S.fs||14.5)-1.5);save();render();break;
+    case 'fu':S.fs=Math.min(30,(S.fs||14.5)+1.5);save();render();break;
+    case 'dn':v.shift=(v.shift-1)%12;if(v.shift<-6)v.shift+=12;render();break;
+    case 'reset':v.shift=0;render();break;
+    case 'keep':s.text=convText(s.text,v.shift,S.es);v.shift=0;save();render();break;
+    case 'new':v={view:'edit',q:v.q,id:null,shift:0,edit:{id:null,title:'',text:'',author:'',mom:'',yt:''}};render();break;
+    case 'edit':v={view:'edit',q:v.q,id:s.id,shift:0,edit:{id:s.id,title:s.title,text:s.text,author:s.author||'',mom:s.mom||'',yt:s.yt||''}};render();break;
+    case 'sv':{
+      const ti=document.getElementById('et').value.trim(),tx=document.getElementById('ex').value;
+      const au=document.getElementById('ea').value.trim(),mo=document.getElementById('eo').value.trim(),yt=document.getElementById('ey').value.trim();
+      if(!ti){document.getElementById('et').focus();break}
+      if(yt&&!ytId(yt)){document.getElementById('em').textContent='No reconocí ese link de YouTube. Copialo desde el botón Compartir del video.';document.getElementById('ey').focus();break}
+      if(v.edit.id){const x=book().songs.find(z=>z.id===v.edit.id);x.title=ti;x.text=tx;x.author=au;x.mom=mo;x.yt=yt;v={view:'song',q:v.q,id:x.id,shift:0,edit:null}}
+      else{const x={id:uid(),title:ti,text:tx,author:au,mom:mo,yt:yt};book().songs.push(x);v={view:'song',q:v.q,id:x.id,shift:0,edit:null}}
+      save();render();break}
+    case 'delit':{const x=book().songs.find(z=>z.id===t.dataset.id);if(!x)break;
+      sure('¿Eliminar “'+x.title+'”?',()=>{book().songs=book().songs.filter(z=>z.id!==x.id);save();render()});break}
+    case 'del':sure('¿Eliminar “'+s.title+'”?',()=>{book().songs=book().songs.filter(x=>x.id!==s.id);save();v={view:'list',q:'',id:null,shift:0,edit:null};render()});break;
+    case 'shs':shareM(s.title,payload(book().name,[s]));break;
+    case 'cp':{
+      const o=S.books.map((b,i)=>[b,i]).filter(x=>x[1]!==S.cur);
+      modal('<h2>Copiar a…</h2>'+(o.length?o.map(x=>'<button data-a="cpto" data-i="'+x[1]+'">'+esc(x[0].name)+'</button>').join(''):'<p class="mut">Primero creá otro cancionero desde el título de la lista.</p>')+'<button id="no">Cerrar</button>',d=>{d.querySelector('#no').onclick=closeM});
+      break}
+    case 'cpto':{const b=S.books[+t.dataset.i];
+      if(!b.songs.some(x=>x.title===s.title&&x.text===s.text))b.songs.push({id:uid(),title:s.title,text:s.text,author:s.author||'',mom:s.mom||'',yt:s.yt||''});
+      save();closeM();break}
+    case 'imp':importM();break;
+    case 'exp':{const n=S.books.reduce((a,b)=>a+b.songs.length,0);
+      shareM('Cancionero',JSON.stringify({t:'cancioneros',books:S.books.map(b=>({name:b.name,songs:b.songs.map(s=>({title:s.title,text:s.text,author:s.author||'',mom:s.mom||'',yt:s.yt||''}))}))}),'cancionero-'+new Date().toISOString().slice(0,10),'Exportar cancionero ('+n+' canciones)');break}
+    case 'books':booksM();break;
+    case 'pick':sel=null;S.cur=+t.dataset.i;save();closeM();v={view:'list',q:'',id:null,shift:0,edit:null};render();break;
+    case 'nb':ask('Nombre del cancionero','',n=>{S.books.push({id:uid(),name:n,songs:[]});S.cur=S.books.length-1;save();render()});break;
+    case 'rb':ask('Nuevo nombre',book().name,n=>{book().name=n;save();render()});break;
+    case 'shb':shareM(book().name,payload(book().name,book().songs));break;
+    case 'db':sure('¿Eliminar “'+book().name+'” y sus canciones?',()=>{S.books.splice(S.cur,1);S.cur=0;save();render()});break;
+  }
+});
+const BGM=[['mix','Partitura y notas'],['p','Solo partitura'],['n','Solo notas'],['off','Sin fondo']];
+function applyBg(){const m=['p','n','off'].includes(S.bgm)?S.bgm:'mix',bg=document.getElementById('bg');bg.style.display=m==='off'?'none':'';const sh=(c,v)=>{bg.querySelector(c).style.display=v?'':'none'};sh('.g1',m==='mix'||m==='p');sh('.g3',m==='mix'||m==='p');sh('.g2',m==='mix'||m==='n')}
+document.addEventListener('change',e=>{if(e.target.id==='bgsel'){S.bgm=e.target.value;save();applyBg()}});
+applyBg();
+/* Al abrir: revisa los cancioneros y carga autor/momento/YouTube que estén escritos como líneas al inicio de la letra */
+(function(){
+  const re=/^\s*(autor|artista|banda|grupo|momento|youtube|link|video)\s*:\s*(.*)$/i,known=new Map();let ch=false;
+  for(const b of S.books)for(const s of b.songs){const m=M(s);if(m&&!known.has(norm(m)))known.set(norm(m),m)}
+  for(const b of S.books)for(const s of b.songs){
+    const ls=String(s.text||'').split('\n');let i=0;while(i<ls.length&&!ls[i].trim())i++;
+    const st=i,f={};
+    while(i<ls.length&&i<st+4){const m=re.exec(ls[i]);if(!m)break;f[m[1].toLowerCase()]=m[2].trim();i++}
+    if(i===st||!f.momento)continue;
+    let ok=true;
+    for(const k in f){const val=f[k];if(!val)continue;
+      if(k==='momento'){const c=known.get(norm(val))||val;if(!M(s)){s.mom=c;known.set(norm(c),c)}else if(norm(M(s))!==norm(val))ok=false}
+      else if(/^(autor|artista|banda|grupo)$/.test(k)){if(!A(s))s.author=val;else if(A(s)!==val)ok=false}
+      else{if(!s.yt&&ytId(val))s.yt=val;else if(s.yt!==val)ok=false}}
+    if(ok){s.text=ls.slice(i).join('\n').replace(/^\n+/,'')}
+    ch=true;
+  }
+  if(ch)save();
+})();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+applyTheme();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!S.theme||S.theme==='auto')render()})}catch(e){}
+render();
+</script>
+</body>
+</html>
