@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   workflow_dispatch:
 jobs:
   apk:
@@ -17,6 +17,7 @@ jobs:
           java-version: 21
       - run: npm install
       - run: npx cap add android
+      - run: cp -r android-res/. android/app/src/main/res/
       - run: npx cap sync android
       - run: ./gradlew assembleDebug
         working-directory: android

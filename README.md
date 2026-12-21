@@ -1,4 +1,4 @@
-# Cancionero v3 (APK)
+# Mi cancionero de bolsillo (APK)
 
 ## Generar el APK sin instalar nada (desde el navegador)
 1. Creá una cuenta gratis en github.com y un repositorio nuevo (ej. `cancionero`).
